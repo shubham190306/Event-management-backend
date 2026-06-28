@@ -20,6 +20,23 @@ class Event(models.Model):
 
     class Meta:
         ordering = ("starts_at",)
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(ends_at__gt=models.F('starts_at')),
+                name='event_ends_after_starts'
+            ),
+            models.CheckConstraint(
+                check=models.Q(available_tickets__gte=0) &
+                      models.Q(available_tickets__lte=models.F('total_tickets')),
+                name='valid_ticket_count'
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['starts_at'], name='event_start_idx'),
+            models.Index(fields=['ends_at'], name='event_end_idx'),
+            models.Index(fields=['category'], name='event_category_idx'),
+            models.Index(fields=['location'], name='event_location_idx'),
+        ]
 
     def __str__(self):
         return self.title
